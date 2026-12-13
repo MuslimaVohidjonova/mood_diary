@@ -175,8 +175,8 @@
       videosCount: "Gallery videos on canvas: ",
       audioCount: "Audio tracks on canvas: ",
       hasSketch: "Includes a canvas drawing."
-    }
-        uz: {
+    },
+    uz: {
       navBoard: "Kayfiyat taxtasi",
       navDiary: "Kundalik",
       themeLabel: "Mavzu",
@@ -590,7 +590,7 @@
       videosCount: "Videos de galería en el lienzo: ",
       audioCount: "Archivos de audio en el lienzo: ",
       hasSketch: "Incluye un dibujo del lienzo."
-    },
+    }
   };
 
   let currentLang = localStorage.getItem(LANG_KEY) || "ru";
