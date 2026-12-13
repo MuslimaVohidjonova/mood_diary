@@ -1,0 +1,9 @@
+{
+  "name": "Мой уютный дневник настроения",
+  "short_name": "Mood Diary",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff5f8",
+  "theme_color": "#f48fb1",
+  "orientation": "any"
+}
