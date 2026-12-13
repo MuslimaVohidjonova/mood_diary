@@ -73,14 +73,22 @@ body.night-mode {
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100dvh;
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
+  line-height: 1.45;
   transition: background 0.25s ease, color 0.25s ease;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .hidden {
@@ -93,7 +101,7 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: 14px 20px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
   background: var(--card);
   border-bottom: 1px solid var(--border);
   position: sticky;
@@ -113,6 +121,7 @@ body {
 
 .lang-btn {
   padding: 6px 10px;
+  min-height: 34px;
   font-size: 0.82rem;
   border-radius: 999px;
   background: var(--soft-pill);
@@ -128,7 +137,7 @@ body {
 
 .container {
   max-width: 920px;
-  margin: 22px auto;
+  margin: 20px auto;
   padding: 0 14px 40px;
 }
 
@@ -153,6 +162,7 @@ h1, h2, h3 {
 
 input, select, textarea, button {
   font: inherit;
+  font-size: 16px;
   border-radius: 12px;
   border: 1px solid var(--border);
   padding: 9px 13px;
@@ -160,9 +170,15 @@ input, select, textarea, button {
   color: var(--text);
 }
 
+button, select, .lang-btn {
+  font-size: 0.92rem;
+  min-height: 40px;
+}
+
 input[type="color"] {
   width: 44px;
   height: 36px;
+  min-height: 36px;
   padding: 2px 4px;
   cursor: pointer;
 }
@@ -235,6 +251,7 @@ button.secondary-btn.active-tool {
   align-items: center;
   gap: 8px;
   padding: 4px 12px;
+  min-height: 40px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--soft-pill);
@@ -286,6 +303,7 @@ button.secondary-btn.active-tool {
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
+  min-height: 42px;
   border-radius: 999px;
   background: var(--soft-pill);
   border: 1.5px dashed var(--accent);
@@ -336,7 +354,7 @@ button.secondary-btn.active-tool {
 .modal-board-canvas {
   position: relative;
   width: 100%;
-  height: 410px;
+  height: 420px;
   margin-top: 12px;
   background: var(--canvas-bg);
   background-image: radial-gradient(var(--border) 1px, transparent 1px);
@@ -383,6 +401,7 @@ button.secondary-btn.active-tool {
   cursor: grab;
   max-width: 240px;
   word-wrap: break-word;
+  touch-action: none;
 }
 
 .board-item.has-image {
@@ -397,6 +416,7 @@ button.secondary-btn.active-tool {
 
 .audio-play-mini {
   padding: 5px 10px;
+  min-height: 32px;
   border-radius: 999px;
   font-size: 0.85rem;
 }
@@ -429,7 +449,7 @@ button.secondary-btn.active-tool {
 }
 
 .lightbox-window {
-  max-width: 90vw;
+  max-width: 92vw;
   width: fit-content;
   min-width: 280px;
 }
@@ -442,8 +462,8 @@ button.secondary-btn.active-tool {
 }
 
 .lightbox-full-img {
-  max-width: 85vw;
-  max-height: 78vh;
+  max-width: 86vw;
+  max-height: 78dvh;
   width: auto;
   height: auto;
   border-radius: 14px;
@@ -460,8 +480,9 @@ button.secondary-btn.active-tool {
 }
 
 .tool-btn {
-  padding: 2px 7px;
-  font-size: 0.78rem;
+  padding: 2px 8px;
+  min-height: 28px;
+  font-size: 0.82rem;
   border-radius: 8px;
 }
 
@@ -580,7 +601,7 @@ button.secondary-btn.active-tool {
   border-radius: 22px;
   width: 100%;
   max-width: 780px;
-  max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
   padding: 20px;
 }
@@ -635,12 +656,14 @@ button.secondary-btn.active-tool {
 
 @media (max-width: 640px) {
   .topbar {
-    padding: 10px 12px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
   }
+  .nav,
   .atmosphere-controls,
   .lang-bar {
     width: 100%;
   }
+  .nav button,
   .atmosphere-controls select,
   .atmosphere-controls button,
   .lang-btn {
@@ -657,8 +680,7 @@ button.secondary-btn.active-tool {
   }
   .canvas,
   .modal-board-canvas {
-    height: 300px;
-    touch-action: none;
+    height: 310px;
   }
   .board-item {
     max-width: 185px;
