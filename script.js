@@ -91,7 +91,8 @@
       photosCount: "Фото из галереи на холсте: ",
       videosCount: "Видео из галереи на холсте: ",
       audioCount: "Аудиофайлов на холсте: ",
-      hasSketch: "Есть рисунок с холста."
+      hasSketch: "Есть рисунок с холста.",
+      storageFullErr: "Не хватает памяти браузера для такого большого файла. Попробуй файл поменьше или удали старые записи."
     },
     en: {
       navBoard: "Mood Board",
@@ -174,7 +175,8 @@
       photosCount: "Gallery photos on canvas: ",
       videosCount: "Gallery videos on canvas: ",
       audioCount: "Audio tracks on canvas: ",
-      hasSketch: "Includes a canvas drawing."
+      hasSketch: "Includes a canvas drawing.",
+      storageFullErr: "Browser storage is full for a file this large. Try a smaller file or remove old entries."
     },
     uz: {
       navBoard: "Kayfiyat taxtasi",
@@ -257,7 +259,8 @@
       photosCount: "Xolstdagi galereya rasmlari: ",
       videosCount: "Xolstdagi galereya videolari: ",
       audioCount: "Xolstdagi audiofayllar: ",
-      hasSketch: "Xolstdan chizma mavjud."
+      hasSketch: "Xolstdan chizma mavjud.",
+      storageFullErr: "Bunday katta fayl uchun brauzer xotirasi yetarli emas. Kichikroq fayl tanlang yoki eski yozuvlarni o'chiring."
     },
     zh: {
       navBoard: "心情板",
@@ -340,7 +343,8 @@
       photosCount: "画布上的照片数量：",
       videosCount: "画布上的视频数量：",
       audioCount: "画布上的音频数量：",
-      hasSketch: "包含画布涂鸦。"
+      hasSketch: "包含画布涂鸦。",
+      storageFullErr: "浏览器存储空间不足，无法保存这么大的文件。请换小一点的文件或删除旧记录。"
     },
     ko: {
       navBoard: "무드 보드",
@@ -423,7 +427,8 @@
       photosCount: "캔버스 사진 수: ",
       videosCount: "캔버스 동영상 수: ",
       audioCount: "캔버스 오디오 수: ",
-      hasSketch: "캔버스 그림이 포함되어 있습니다."
+      hasSketch: "캔버스 그림이 포함되어 있습니다.",
+      storageFullErr: "파일이 너무 커서 브라우저 저장 공간이 부족합니다. 더 작은 파일을 선택하거나 오래된 기록을 삭제하세요."
     },
     de: {
       navBoard: "Moodboard",
@@ -506,7 +511,8 @@
       photosCount: "Galeriefotos auf der Leinwand: ",
       videosCount: "Galerievideos auf der Leinwand: ",
       audioCount: "Audiodateien auf der Leinwand: ",
-      hasSketch: "Enthält eine Leinwandzeichnung."
+      hasSketch: "Enthält eine Leinwandzeichnung.",
+      storageFullErr: "Der Browserspeicher reicht für eine so große Datei nicht aus. Wähle eine kleinere Datei oder lösche alte Einträge."
     },
     es: {
       navBoard: "Tablero de ánimo",
@@ -589,7 +595,8 @@
       photosCount: "Fotos de galería en el lienzo: ",
       videosCount: "Videos de galería en el lienzo: ",
       audioCount: "Archivos de audio en el lienzo: ",
-      hasSketch: "Incluye un dibujo del lienzo."
+      hasSketch: "Incluye un dibujo del lienzo.",
+      storageFullErr: "No hay suficiente memoria en el navegador para un archivo tan grande. Prueba con uno más pequeño o borra entradas antiguas."
     }
   };
 
@@ -599,6 +606,16 @@
   function t(key) {
     const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.ru;
     return dict[key] !== undefined ? dict[key] : TRANSLATIONS.ru[key] || key;
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch (err) {
+      alert(t("storageFullErr"));
+      return false;
+    }
   }
 
   let diaryUnlocked = false;
@@ -828,6 +845,11 @@
     audioPickInput.addEventListener("change", function () {
       const file = audioPickInput.files && audioPickInput.files[0];
       if (!file) return;
+      if (file.size > 3.5 * 1024 * 1024) {
+        alert(t("storageFullErr"));
+        audioPickInput.value = "";
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function (ev) {
         addItem("audio", {
@@ -885,7 +907,7 @@
             tempCanvas.height = height;
             const tCtx = tempCanvas.getContext("2d");
             tCtx.drawImage(img, 0, 0, width, height);
-            resolve({ type: "image", content: tempCanvas.toDataURL("image/jpeg", 0.9) });
+            resolve({ type: "image", content: tempCanvas.toDataURL("image/jpeg", 0.88) });
           };
           img.onerror = function () {
             resolve({ type: "image", content: ev.target.result });
@@ -898,8 +920,8 @@
       }
 
       if (file.type.startsWith("video/")) {
-        if (file.size > 8 * 1024 * 1024) {
-          reject(new Error("<= 8 MB"));
+        if (file.size > 4 * 1024 * 1024) {
+          reject(new Error("<= 4 MB"));
           return;
         }
         const reader = new FileReader();
@@ -1055,7 +1077,7 @@
   }
 
   function savePlans(list) {
-    localStorage.setItem(PLANS_KEY, JSON.stringify(list));
+    safeSetStorage(PLANS_KEY, JSON.stringify(list));
   }
 
   function renderPlans() {
@@ -1309,32 +1331,40 @@
   const drawCtx = drawCanvas.getContext("2d");
   let isStroking = false;
   let hasDrawnStroke = false;
+  let canvasDpr = 1;
 
   function saveDrawingData() {
     if (!hasDrawnStroke) {
       localStorage.removeItem(DRAWING_KEY);
       return;
     }
-    try {
-      localStorage.setItem(DRAWING_KEY, drawCanvas.toDataURL("image/png"));
-    } catch (err) {}
+    safeSetStorage(DRAWING_KEY, drawCanvas.toDataURL("image/png"));
   }
 
   function syncDrawCanvasSize() {
-    const w = Math.max(1, boardContainer.clientWidth);
-    const h = Math.max(1, boardContainer.clientHeight);
-    if (drawCanvas.width === w && drawCanvas.height === h) return;
+    const cssW = Math.max(1, boardContainer.clientWidth);
+    const cssH = Math.max(1, boardContainer.clientHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(cssW * dpr);
+    const targetH = Math.round(cssH * dpr);
+
+    if (drawCanvas.width === targetW && drawCanvas.height === targetH && canvasDpr === dpr) return;
 
     const prevDataUrl = hasDrawnStroke ? drawCanvas.toDataURL("image/png") : localStorage.getItem(DRAWING_KEY);
-    drawCanvas.width = w;
-    drawCanvas.height = h;
+    canvasDpr = dpr;
+    drawCanvas.width = targetW;
+    drawCanvas.height = targetH;
+    drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawCtx.lineCap = "round";
     drawCtx.lineJoin = "round";
 
     if (prevDataUrl) {
       const img = new Image();
       img.onload = function () {
-        drawCtx.drawImage(img, 0, 0, w, h);
+        drawCtx.save();
+        drawCtx.setTransform(1, 0, 0, 1, 0, 0);
+        drawCtx.drawImage(img, 0, 0, targetW, targetH);
+        drawCtx.restore();
         hasDrawnStroke = true;
       };
       img.src = prevDataUrl;
@@ -1397,7 +1427,7 @@
       drawCtx.save();
       drawCtx.globalCompositeOperation = "source-over";
       drawCtx.fillStyle = fillColor;
-      drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+      drawCtx.fillRect(0, 0, boardContainer.clientWidth, boardContainer.clientHeight);
       drawCtx.restore();
       hasDrawnStroke = true;
       saveDrawingData();
@@ -1405,7 +1435,10 @@
   }
 
   clearDrawingBtn.addEventListener("click", function () {
+    drawCtx.save();
+    drawCtx.setTransform(1, 0, 0, 1, 0, 0);
     drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    drawCtx.restore();
     hasDrawnStroke = false;
     localStorage.removeItem(DRAWING_KEY);
   });
@@ -1495,7 +1528,7 @@
   }
 
   function saveEntries(list) {
-    localStorage.setItem(ENTRIES_KEY, JSON.stringify(list));
+    return safeSetStorage(ENTRIES_KEY, JSON.stringify(list));
   }
 
   const momentModal = document.getElementById("momentModal");
@@ -1617,9 +1650,10 @@
     if (idx !== -1) {
       entries[idx].content = document.getElementById("modalContentTextarea").value.trim();
       entries[idx].board_items = activeModalItems;
-      saveEntries(entries);
-      renderEntries();
-      openMomentModal(entries[idx]);
+      if (saveEntries(entries)) {
+        renderEntries();
+        openMomentModal(entries[idx]);
+      }
     }
   });
 
@@ -1719,10 +1753,11 @@
       board_items: [],
       drawing_data: null
     });
-    saveEntries(entries);
-    titleInp.value = "";
-    contentInp.value = "";
-    renderEntries();
+    if (saveEntries(entries)) {
+      titleInp.value = "";
+      contentInp.value = "";
+      renderEntries();
+    }
   });
 
   let items = [];
@@ -1733,9 +1768,7 @@
   }
 
   function saveItems() {
-    try {
-      localStorage.setItem(BOARD_KEY, JSON.stringify(items));
-    } catch (err) {}
+    return safeSetStorage(BOARD_KEY, JSON.stringify(items));
   }
 
   function renderBoard() {
@@ -1755,7 +1788,10 @@
       rot: 0,
       scale: 1
     });
-    saveItems();
+    if (!saveItems()) {
+      items.pop();
+      return;
+    }
     renderBoard();
   }
 
@@ -1788,7 +1824,10 @@
     items = [];
     saveItems();
     renderBoard();
+    drawCtx.save();
+    drawCtx.setTransform(1, 0, 0, 1, 0, 0);
     drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    drawCtx.restore();
     hasDrawnStroke = false;
     localStorage.removeItem(DRAWING_KEY);
     setDrawingMode(false);
@@ -1832,12 +1871,15 @@
       board_items: JSON.parse(JSON.stringify(items)),
       drawing_data: drawingSnapshot
     });
-    saveEntries(entries);
+    if (!saveEntries(entries)) return;
 
     items = [];
     saveItems();
     renderBoard();
+    drawCtx.save();
+    drawCtx.setTransform(1, 0, 0, 1, 0, 0);
     drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    drawCtx.restore();
     hasDrawnStroke = false;
     localStorage.removeItem(DRAWING_KEY);
     setDrawingMode(false);
