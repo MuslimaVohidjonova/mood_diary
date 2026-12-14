@@ -7,6 +7,7 @@
   const PIN_KEY = "mood_diary_pin_code";
   const ENTRIES_KEY = "mood_diary_entries_v1";
   const PLANS_KEY = "mood_diary_plans_v1";
+  const CALENDAR_NOTES_KEY = "mood_diary_calendar_notes_v1";
   const MEDIA_PERM_KEY = "mood_diary_media_permission";
 
   const TRANSLATIONS = {
@@ -62,6 +63,12 @@
       planPlaceholder: "Добавить новый план...",
       addPlanBtn: "+ Добавить",
       noPlans: "Пока планов нет — добавь первый выше.",
+      calendarHeading: "Календарь заметок",
+      selectedDayLabel: "Выбранная дата:",
+      calendarNotePlaceholder: "Заметка на этот день...",
+      addCalendarNoteBtn: "+ Заметка",
+      noCalendarNotes: "На этот день заметок пока нет.",
+      weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
       changePinHeading: "Смена ПИН-кода",
       oldPinPlaceholder: "Текущий ПИН-код",
       newPinPlaceholder: "Новый ПИН-код (минимум 4 символа)",
@@ -146,6 +153,12 @@
       planPlaceholder: "Add a new plan...",
       addPlanBtn: "+ Add",
       noPlans: "No plans yet — add your first one above.",
+      calendarHeading: "Notes Calendar",
+      selectedDayLabel: "Selected date:",
+      calendarNotePlaceholder: "Note for this day...",
+      addCalendarNoteBtn: "+ Note",
+      noCalendarNotes: "No notes for this day yet.",
+      weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
       changePinHeading: "Change PIN",
       oldPinPlaceholder: "Current PIN",
       newPinPlaceholder: "New PIN (at least 4 characters)",
@@ -230,6 +243,12 @@
       planPlaceholder: "Yangi reja qo'shish...",
       addPlanBtn: "+ Qo'shish",
       noPlans: "Hali rejalar yo'q — birinchisini yuqorida qo'shing.",
+      calendarHeading: "Eslatmalar taqvimi",
+      selectedDayLabel: "Tanlangan sana:",
+      calendarNotePlaceholder: "Shu kun uchun eslatma...",
+      addCalendarNoteBtn: "+ Eslatma",
+      noCalendarNotes: "Bu kun uchun hali eslatmalar yo'q.",
+      weekdays: ["Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"],
       changePinHeading: "PIN-kodni o'zgartirish",
       oldPinPlaceholder: "Joriy PIN-kod",
       newPinPlaceholder: "Yangi PIN-kod (kamida 4 belgi)",
@@ -314,6 +333,12 @@
       planPlaceholder: "添加新计划...",
       addPlanBtn: "+ 添加",
       noPlans: "还没有计划，在上方添加第一条吧。",
+      calendarHeading: "便签日历",
+      selectedDayLabel: "已选日期：",
+      calendarNotePlaceholder: "添加这一天的便签...",
+      addCalendarNoteBtn: "+ 便签",
+      noCalendarNotes: "这一天还没有便签。",
+      weekdays: ["一", "二", "三", "四", "五", "六", "日"],
       changePinHeading: "修改 PIN 码",
       oldPinPlaceholder: "当前 PIN 码",
       newPinPlaceholder: "新 PIN 码（至少 4 位）",
@@ -398,6 +423,12 @@
       planPlaceholder: "새 계획 추가...",
       addPlanBtn: "+ 추가",
       noPlans: "아직 계획이 없습니다. 위에서 첫 계획을 추가하세요.",
+      calendarHeading: "메모 캘린더",
+      selectedDayLabel: "선택한 날짜:",
+      calendarNotePlaceholder: "이 날의 메모...",
+      addCalendarNoteBtn: "+ 메모",
+      noCalendarNotes: "이 날의 메모가 아직 없습니다.",
+      weekdays: ["월", "화", "수", "목", "금", "토", "일"],
       changePinHeading: "PIN 번호 변경",
       oldPinPlaceholder: "현재 PIN",
       newPinPlaceholder: "새 PIN (4자 이상)",
@@ -482,6 +513,12 @@
       planPlaceholder: "Neuen Plan hinzufügen...",
       addPlanBtn: "+ Hinzufügen",
       noPlans: "Noch keine Pläne — füge oben den ersten hinzu.",
+      calendarHeading: "Notizkalender",
+      selectedDayLabel: "Ausgewähltes Datum:",
+      calendarNotePlaceholder: "Notiz für diesen Tag...",
+      addCalendarNoteBtn: "+ Notiz",
+      noCalendarNotes: "Noch keine Notizen für diesen Tag.",
+      weekdays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
       changePinHeading: "PIN ändern",
       oldPinPlaceholder: "Aktueller PIN",
       newPinPlaceholder: "Neuer PIN (mind. 4 Zeichen)",
@@ -566,6 +603,12 @@
       planPlaceholder: "Añadir un nuevo plan...",
       addPlanBtn: "+ Añadir",
       noPlans: "Aún no hay planes — añade el primero arriba.",
+      calendarHeading: "Calendario de notas",
+      selectedDayLabel: "Fecha seleccionada:",
+      calendarNotePlaceholder: "Nota para este día...",
+      addCalendarNoteBtn: "+ Nota",
+      noCalendarNotes: "Aún no hay notas para este día.",
+      weekdays: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
       changePinHeading: "Cambiar PIN",
       oldPinPlaceholder: "PIN actual",
       newPinPlaceholder: "Nuevo PIN (mín. 4 caracteres)",
@@ -616,6 +659,249 @@
       alert(t("storageFullErr"));
       return false;
     }
+  }
+
+  function formatDateKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  const todayObj = new Date();
+  let viewYear = todayObj.getFullYear();
+  let viewMonth = todayObj.getMonth();
+  let selectedDateKey = formatDateKey(todayObj);
+
+  function loadCalendarNotes() {
+    try {
+      return JSON.parse(localStorage.getItem(CALENDAR_NOTES_KEY) || "{}");
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveCalendarNotes(map) {
+    return safeSetStorage(CALENDAR_NOTES_KEY, JSON.stringify(map));
+  }
+
+  function normalizeCalendarNote(item) {
+    if (typeof item === "string") {
+      return { text: item, done: false };
+    }
+    return {
+      text: item && item.text ? item.text : "",
+      done: Boolean(item && item.done)
+    };
+  }
+
+  function renderCalendar() {
+    const monthLabelEl = document.getElementById("calendarMonthLabel");
+    const weekdaysEl = document.getElementById("calendarWeekdays");
+    const gridEl = document.getElementById("calendarGrid");
+    const selectedDateEl = document.getElementById("selectedDateLabel");
+    const notesListEl = document.getElementById("calendarNotesList");
+
+    if (!monthLabelEl || !weekdaysEl || !gridEl || !selectedDateEl || !notesListEl) return;
+
+    const localeMap = {
+      ru: "ru-RU",
+      en: "en-US",
+      uz: "uz-UZ",
+      zh: "zh-CN",
+      ko: "ko-KR",
+      de: "de-DE",
+      es: "es-ES"
+    };
+    const locale = localeMap[currentLang] || "ru-RU";
+
+    const monthDate = new Date(viewYear, viewMonth, 1);
+    const monthName = monthDate.toLocaleDateString(locale, { month: "long", year: "numeric" });
+    monthLabelEl.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+    const parts = selectedDateKey.split("-");
+    if (parts.length === 3) {
+      const selObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      selectedDateEl.textContent = selObj.toLocaleDateString(locale, {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    } else {
+      selectedDateEl.textContent = selectedDateKey;
+    }
+
+    weekdaysEl.innerHTML = "";
+    const daysShort = t("weekdays");
+    daysShort.forEach(function (wd) {
+      const el = document.createElement("div");
+      el.className = "calendar-weekday";
+      el.textContent = wd;
+      weekdaysEl.appendChild(el);
+    });
+
+    const notesMap = loadCalendarNotes();
+    const todayKey = formatDateKey(new Date());
+
+    gridEl.innerHTML = "";
+    const firstDayIndex = (monthDate.getDay() + 6) % 7;
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+    for (let i = firstDayIndex - 1; i >= 0; i--) {
+      const dayNum = prevMonthDays - i;
+      const prevDate = new Date(viewYear, viewMonth - 1, dayNum);
+      const key = formatDateKey(prevDate);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "calendar-day-btn muted-day";
+      btn.textContent = String(dayNum);
+      btn.addEventListener("click", function () {
+        viewYear = prevDate.getFullYear();
+        viewMonth = prevDate.getMonth();
+        selectedDateKey = key;
+        renderCalendar();
+      });
+      gridEl.appendChild(btn);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const currentDate = new Date(viewYear, viewMonth, d);
+      const key = formatDateKey(currentDate);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "calendar-day-btn";
+      if (key === todayKey) btn.classList.add("today-day");
+      if (key === selectedDateKey) btn.classList.add("selected-day");
+
+      const numSpan = document.createElement("span");
+      numSpan.textContent = String(d);
+      btn.appendChild(numSpan);
+
+      const dayNotes = notesMap[key];
+      if (Array.isArray(dayNotes) && dayNotes.length > 0) {
+        const dot = document.createElement("span");
+        dot.className = "calendar-dot";
+        btn.appendChild(dot);
+      }
+
+      btn.addEventListener("click", function () {
+        selectedDateKey = key;
+        renderCalendar();
+      });
+      gridEl.appendChild(btn);
+    }
+
+    const totalCells = gridEl.children.length;
+    const trailingCells = (7 - (totalCells % 7)) % 7;
+    for (let n = 1; n <= trailingCells; n++) {
+      const nextDate = new Date(viewYear, viewMonth + 1, n);
+      const key = formatDateKey(nextDate);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "calendar-day-btn muted-day";
+      btn.textContent = String(n);
+      btn.addEventListener("click", function () {
+        viewYear = nextDate.getFullYear();
+        viewMonth = nextDate.getMonth();
+        selectedDateKey = key;
+        renderCalendar();
+      });
+      gridEl.appendChild(btn);
+    }
+
+    notesListEl.innerHTML = "";
+    const rawDayNotes = Array.isArray(notesMap[selectedDateKey]) ? notesMap[selectedDateKey] : [];
+    if (!rawDayNotes.length) {
+      const emptyLi = document.createElement("li");
+      emptyLi.className = "subtitle";
+      emptyLi.textContent = t("noCalendarNotes");
+      notesListEl.appendChild(emptyLi);
+      return;
+    }
+
+    rawDayNotes.forEach(function (rawItem, idx) {
+      const noteObj = normalizeCalendarNote(rawItem);
+      const li = document.createElement("li");
+      li.className = "plan-item";
+
+      const span = document.createElement("span");
+      span.className = "plan-text" + (noteObj.done ? " crossed" : "");
+      span.textContent = noteObj.text;
+      span.addEventListener("click", function () {
+        const updatedMap = loadCalendarNotes();
+        if (Array.isArray(updatedMap[selectedDateKey]) && updatedMap[selectedDateKey][idx] !== undefined) {
+          const item = normalizeCalendarNote(updatedMap[selectedDateKey][idx]);
+          item.done = !item.done;
+          updatedMap[selectedDateKey][idx] = item;
+          saveCalendarNotes(updatedMap);
+          renderCalendar();
+        }
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "secondary-btn tool-btn";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", function () {
+        const updatedMap = loadCalendarNotes();
+        if (Array.isArray(updatedMap[selectedDateKey])) {
+          updatedMap[selectedDateKey].splice(idx, 1);
+          if (!updatedMap[selectedDateKey].length) {
+            delete updatedMap[selectedDateKey];
+          }
+          saveCalendarNotes(updatedMap);
+          renderCalendar();
+        }
+      });
+
+      li.append(span, delBtn);
+      notesListEl.appendChild(li);
+    });
+  }
+
+  const prevMonthBtn = document.getElementById("prevMonthBtn");
+  const nextMonthBtn = document.getElementById("nextMonthBtn");
+  if (prevMonthBtn) {
+    prevMonthBtn.addEventListener("click", function () {
+      viewMonth -= 1;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      }
+      renderCalendar();
+    });
+  }
+  if (nextMonthBtn) {
+    nextMonthBtn.addEventListener("click", function () {
+      viewMonth += 1;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+    });
+  }
+
+  const calendarNoteForm = document.getElementById("calendarNoteForm");
+  if (calendarNoteForm) {
+    calendarNoteForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const inp = document.getElementById("calendarNoteInput");
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const map = loadCalendarNotes();
+      if (!Array.isArray(map[selectedDateKey])) {
+        map[selectedDateKey] = [];
+      }
+      map[selectedDateKey].unshift({ text: text, done: false });
+      if (saveCalendarNotes(map)) {
+        inp.value = "";
+        renderCalendar();
+      }
+    });
   }
 
   let diaryUnlocked = false;
@@ -774,6 +1060,7 @@
     }
 
     renderPlans();
+    renderCalendar();
     renderEntries();
   }
 
@@ -986,6 +1273,7 @@
     navBoardBtn.classList.remove("active");
     navDiaryBtn.classList.add("active");
     renderPlans();
+    renderCalendar();
     renderEntries();
   }
 
