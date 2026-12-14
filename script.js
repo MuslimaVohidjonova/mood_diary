@@ -76,6 +76,10 @@
       addHappenedBtn: "+ Событие",
       noHappened: "Пока ничего не отмечено за этот день.",
       fromDiaryBadge: "Дневник",
+      fromBoardBadge: "Доска",
+      boardNoteEventPrefix: "Заметка на доске: ",
+      boardMediaEventPrefix: "Добавлено на доску: ",
+      boardSketchEvent: "Нарисован рисунок на холсте",
       weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
       changePinHeading: "Смена ПИН-кода",
       oldPinPlaceholder: "Текущий ПИН-код",
@@ -173,6 +177,10 @@
       addHappenedBtn: "+ Event",
       noHappened: "Nothing recorded for this day yet.",
       fromDiaryBadge: "Diary",
+      fromBoardBadge: "Board",
+      boardNoteEventPrefix: "Board note: ",
+      boardMediaEventPrefix: "Added to board: ",
+      boardSketchEvent: "Drew a sketch on canvas",
       weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
       changePinHeading: "Change PIN",
       oldPinPlaceholder: "Current PIN",
@@ -270,6 +278,10 @@
       addHappenedBtn: "+ Voqea",
       noHappened: "Bu kun uchun hali hech narsa belgilanmagan.",
       fromDiaryBadge: "Kundalik",
+      fromBoardBadge: "Taxta",
+      boardNoteEventPrefix: "Taxtadagi eslatma: ",
+      boardMediaEventPrefix: "Taxtaga qo'shildi: ",
+      boardSketchEvent: "Xolstga rasm chizildi",
       weekdays: ["Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"],
       changePinHeading: "PIN-kodni o'zgartirish",
       oldPinPlaceholder: "Joriy PIN-kod",
@@ -367,6 +379,10 @@
       addHappenedBtn: "+ 事件",
       noHappened: "这一天还没有记录事件。",
       fromDiaryBadge: "日记",
+      fromBoardBadge: "心情板",
+      boardNoteEventPrefix: "心情板便签：",
+      boardMediaEventPrefix: "已添加到心情板：",
+      boardSketchEvent: "在画布上画了草图",
       weekdays: ["一", "二", "三", "四", "五", "六", "日"],
       changePinHeading: "修改 PIN 码",
       oldPinPlaceholder: "当前 PIN 码",
@@ -464,6 +480,10 @@
       addHappenedBtn: "+ 기록",
       noHappened: "이 날 기록된 일이 아직 없습니다.",
       fromDiaryBadge: "일기",
+      fromBoardBadge: "보드",
+      boardNoteEventPrefix: "보드 메모: ",
+      boardMediaEventPrefix: "보드에 추가됨: ",
+      boardSketchEvent: "캔버스에 그림을 그림",
       weekdays: ["월", "화", "수", "목", "금", "토", "일"],
       changePinHeading: "PIN 번호 변경",
       oldPinPlaceholder: "현재 PIN",
@@ -561,6 +581,10 @@
       addHappenedBtn: "+ Ereignis",
       noHappened: "Für diesen Tag ist noch nichts eingetragen.",
       fromDiaryBadge: "Tagebuch",
+      fromBoardBadge: "Board",
+      boardNoteEventPrefix: "Board-Notiz: ",
+      boardMediaEventPrefix: "Zum Board hinzugefügt: ",
+      boardSketchEvent: "Skizze auf Leinwand gezeichnet",
       weekdays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
       changePinHeading: "PIN ändern",
       oldPinPlaceholder: "Aktueller PIN",
@@ -658,6 +682,10 @@
       addHappenedBtn: "+ Suceso",
       noHappened: "Aún no hay nada anotado para este día.",
       fromDiaryBadge: "Diario",
+      fromBoardBadge: "Tablero",
+      boardNoteEventPrefix: "Nota en tablero: ",
+      boardMediaEventPrefix: "Añadido al tablero: ",
+      boardSketchEvent: "Boceto dibujado en el lienzo",
       weekdays: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
       changePinHeading: "Cambiar PIN",
       oldPinPlaceholder: "PIN actual",
@@ -701,6 +729,19 @@
     return dict[key] !== undefined ? dict[key] : TRANSLATIONS.ru[key] || key;
   }
 
+  function getLocale() {
+    const localeMap = {
+      ru: "ru-RU",
+      en: "en-US",
+      uz: "uz-UZ",
+      zh: "zh-CN",
+      ko: "ko-KR",
+      de: "de-DE",
+      es: "es-ES"
+    };
+    return localeMap[currentLang] || "ru-RU";
+  }
+
   function safeSetStorage(key, value) {
     try {
       localStorage.setItem(key, value);
@@ -718,8 +759,34 @@
     return y + "-" + m + "-" + d;
   }
 
+  function formatFullDateLabel(dateKey) {
+    const parts = (dateKey || "").split("-");
+    if (parts.length !== 3) return dateKey || "";
+    const dObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return dObj.toLocaleDateString(getLocale(), {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  function formatNowDateTime() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString(getLocale(), {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+    const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return dateStr + " · " + timeStr;
+  }
+
   function parseEntryDateKey(createdAtStr) {
     if (!createdAtStr || typeof createdAtStr !== "string") return "";
+    const isoMatch = createdAtStr.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (isoMatch) {
+      return isoMatch[1] + "-" + isoMatch[2].padStart(2, "0") + "-" + isoMatch[3].padStart(2, "0");
+    }
     const datePart = createdAtStr.trim().split(/\s+/)[0];
     const dotMatch = datePart.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
     if (dotMatch) {
@@ -729,10 +796,6 @@
     if (slashMatch) {
       return slashMatch[3] + "-" + slashMatch[1].padStart(2, "0") + "-" + slashMatch[2].padStart(2, "0");
     }
-    const isoMatch = datePart.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-    if (isoMatch) {
-      return isoMatch[1] + "-" + isoMatch[2].padStart(2, "0") + "-" + isoMatch[3].padStart(2, "0");
-    }
     return "";
   }
 
@@ -740,6 +803,28 @@
   let viewYear = todayObj.getFullYear();
   let viewMonth = todayObj.getMonth();
   let selectedDateKey = formatDateKey(todayObj);
+
+  function syncSelectedDateToNow() {
+    const now = new Date();
+    selectedDateKey = formatDateKey(now);
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth();
+    updateAutoDateBadges();
+  }
+
+  function updateAutoDateBadges() {
+    const nowText = "📅 " + formatNowDateTime();
+    const selText = "📅 " + formatFullDateLabel(selectedDateKey);
+
+    const boardBadge = document.getElementById("boardAutoDateBadge");
+    if (boardBadge) boardBadge.textContent = nowText + " (" + selText.replace(/^📅\s*/, "") + ")";
+
+    const diaryBadge = document.getElementById("diaryAutoDateBadge");
+    if (diaryBadge) diaryBadge.textContent = nowText;
+
+    const entryBadge = document.getElementById("newEntryAutoDate");
+    if (entryBadge) entryBadge.textContent = nowText;
+  }
 
   function loadCalendarNotes() {
     try {
@@ -765,6 +850,23 @@
     return safeSetStorage(HAPPENED_KEY, JSON.stringify(map));
   }
 
+  function recordHappenedEvent(dayKey, text, sourceTag) {
+    if (!dayKey || !text) return;
+    const map = loadHappenedMap();
+    if (!Array.isArray(map[dayKey])) {
+      map[dayKey] = [];
+    }
+    const entryObj = { text: text, source: sourceTag || "manual" };
+    const exists = map[dayKey].some(function (item) {
+      const existingText = typeof item === "string" ? item : (item && item.text) || "";
+      return existingText === text;
+    });
+    if (!exists) {
+      map[dayKey].unshift(entryObj);
+      saveHappenedMap(map);
+    }
+  }
+
   function normalizeCalendarNote(item) {
     if (typeof item === "string") {
       return { text: item, done: false };
@@ -780,14 +882,15 @@
     listEl.innerHTML = "";
 
     const happenedMap = loadHappenedMap();
-    const manualList = Array.isArray(happenedMap[dayKey]) ? happenedMap[dayKey] : [];
+    const rawList = Array.isArray(happenedMap[dayKey]) ? happenedMap[dayKey] : [];
 
     const allEntries = loadEntries();
     const autoEntries = allEntries.filter(function (entry) {
-      return parseEntryDateKey(entry.created_at) === dayKey;
+      const eKey = entry.date_key || parseEntryDateKey(entry.created_at);
+      return eKey === dayKey;
     });
 
-    if (!manualList.length && !autoEntries.length) {
+    if (!rawList.length && !autoEntries.length) {
       const emptyLi = document.createElement("li");
       emptyLi.className = "subtitle";
       emptyLi.textContent = t("noHappened");
@@ -812,10 +915,13 @@
       listEl.appendChild(li);
     });
 
-    manualList.forEach(function (itemText, idx) {
-      const text = typeof itemText === "string" ? itemText : (itemText && itemText.text) || "";
+    rawList.forEach(function (itemObj, idx) {
+      const isObj = typeof itemObj === "object" && itemObj !== null;
+      const text = isObj ? itemObj.text || "" : String(itemObj || "");
+      const source = isObj ? itemObj.source || "manual" : "manual";
+
       const li = document.createElement("li");
-      li.className = "plan-item";
+      li.className = "plan-item" + (source === "board" ? " happened-auto-item" : "");
 
       const span = document.createElement("span");
       span.className = "plan-text";
@@ -837,7 +943,15 @@
         }
       });
 
-      li.append(span, delBtn);
+      if (source === "board") {
+        const badge = document.createElement("span");
+        badge.className = "happened-badge";
+        badge.textContent = t("fromBoardBadge");
+        li.append(span, badge, delBtn);
+      } else {
+        li.append(span, delBtn);
+      }
+
       listEl.appendChild(li);
     });
   }
@@ -852,32 +966,12 @@
 
     if (!monthLabelEl || !weekdaysEl || !gridEl || !selectedDateEl || !notesListEl) return;
 
-    const localeMap = {
-      ru: "ru-RU",
-      en: "en-US",
-      uz: "uz-UZ",
-      zh: "zh-CN",
-      ko: "ko-KR",
-      de: "de-DE",
-      es: "es-ES"
-    };
-    const locale = localeMap[currentLang] || "ru-RU";
-
+    const locale = getLocale();
     const monthDate = new Date(viewYear, viewMonth, 1);
     const monthName = monthDate.toLocaleDateString(locale, { month: "long", year: "numeric" });
     monthLabelEl.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
 
-    const parts = selectedDateKey.split("-");
-    if (parts.length === 3) {
-      const selObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      selectedDateEl.textContent = selObj.toLocaleDateString(locale, {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
-    } else {
-      selectedDateEl.textContent = selectedDateKey;
-    }
+    selectedDateEl.textContent = formatFullDateLabel(selectedDateKey);
 
     weekdaysEl.innerHTML = "";
     const daysShort = t("weekdays");
@@ -892,7 +986,7 @@
     const happenedMap = loadHappenedMap();
     const entryDateSet = new Set(
       loadEntries()
-        .map(function (en) { return parseEntryDateKey(en.created_at); })
+        .map(function (en) { return en.date_key || parseEntryDateKey(en.created_at); })
         .filter(Boolean)
     );
     const todayKey = formatDateKey(new Date());
@@ -920,6 +1014,7 @@
         viewYear = prevDate.getFullYear();
         viewMonth = prevDate.getMonth();
         selectedDateKey = key;
+        updateAutoDateBadges();
         renderAllCalendars();
       });
       gridEl.appendChild(btn);
@@ -946,6 +1041,7 @@
 
       btn.addEventListener("click", function () {
         selectedDateKey = key;
+        updateAutoDateBadges();
         renderAllCalendars();
       });
       gridEl.appendChild(btn);
@@ -964,6 +1060,7 @@
         viewYear = nextDate.getFullYear();
         viewMonth = nextDate.getMonth();
         selectedDateKey = key;
+        updateAutoDateBadges();
         renderAllCalendars();
       });
       gridEl.appendChild(btn);
@@ -1021,6 +1118,7 @@
   }
 
   function renderAllCalendars() {
+    updateAutoDateBadges();
     renderCalendarInstance({
       monthLabel: "boardCalendarMonthLabel",
       weekdays: "boardCalendarWeekdays",
@@ -1099,7 +1197,7 @@
         if (!Array.isArray(map[selectedDateKey])) {
           map[selectedDateKey] = [];
         }
-        map[selectedDateKey].unshift(text);
+        map[selectedDateKey].unshift({ text: text, source: "manual" });
         if (saveHappenedMap(map)) {
           inp.value = "";
           renderAllCalendars();
@@ -1291,6 +1389,7 @@
     }
 
     renderPlans();
+    renderBoard();
     renderAllCalendars();
     renderEntries();
   }
@@ -1370,10 +1469,13 @@
       }
       const reader = new FileReader();
       reader.onload = function (ev) {
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
         addItem("audio", {
-          name: file.name.replace(/\.[^/.]+$/, ""),
+          name: cleanName,
           src: ev.target.result
         });
+        recordHappenedEvent(selectedDateKey, t("boardMediaEventPrefix") + cleanName, "board");
+        renderAllCalendars();
       };
       reader.readAsDataURL(file);
       audioPickInput.value = "";
@@ -1462,6 +1564,7 @@
     diaryView.classList.add("hidden");
     navBoardBtn.classList.add("active");
     navDiaryBtn.classList.remove("active");
+    renderBoard();
     renderAllCalendars();
     syncDrawCanvasSize();
   }
@@ -1715,6 +1818,13 @@
         el.appendChild(txt);
       }
 
+      if (item.date_key) {
+        const dateTag = document.createElement("div");
+        dateTag.className = "item-date-tag";
+        dateTag.textContent = formatFullDateLabel(item.date_key);
+        el.appendChild(dateTag);
+      }
+
       if (isEditable) {
         const tools = document.createElement("div");
         tools.className = "item-tools";
@@ -1943,6 +2053,7 @@
   if (fillCanvasBtn) {
     fillCanvasBtn.addEventListener("click", function () {
       syncDrawCanvasSize();
+      syncSelectedDateToNow();
       const fillColor = (brushColorInput && brushColorInput.value) || "#ec6f99";
       drawCtx.save();
       drawCtx.globalCompositeOperation = "source-over";
@@ -1951,6 +2062,8 @@
       drawCtx.restore();
       hasDrawnStroke = true;
       saveDrawingData();
+      recordHappenedEvent(selectedDateKey, t("boardSketchEvent"), "board");
+      renderAllCalendars();
     });
   }
 
@@ -2014,6 +2127,11 @@
     isStroking = false;
     drawCtx.closePath();
     saveDrawingData();
+    if (!eraserEnabled) {
+      syncSelectedDateToNow();
+      recordHappenedEvent(selectedDateKey, t("boardSketchEvent"), "board");
+      renderAllCalendars();
+    }
   }
 
   drawCanvas.addEventListener("mousedown", function (e) {
@@ -2129,6 +2247,7 @@
       id: Date.now() + Math.random(),
       type: type,
       content: content,
+      date_key: formatDateKey(new Date()),
       x: 24 + ((activeModalItems.length * 30) % 240),
       y: 24 + ((activeModalItems.length * 24) % 180),
       rot: 0,
@@ -2263,12 +2382,14 @@
     const titleInp = document.getElementById("entryTitleInput");
     const contentInp = document.getElementById("entryContentInput");
 
-    const now = new Date();
-    const formattedDate = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    syncSelectedDateToNow();
+    const formattedDate = formatNowDateTime();
+    const entryKey = selectedDateKey;
 
     const entries = loadEntries();
     entries.unshift({
       id: Date.now(),
+      date_key: entryKey,
       created_at: formattedDate,
       title: titleInp.value.trim(),
       content: contentInp.value.trim(),
@@ -2302,10 +2423,12 @@
     if (typeof content === "string" && !content.trim()) return;
     if (!content) return;
     setDrawingMode(false);
+    syncSelectedDateToNow();
     items.push({
       id: Date.now() + Math.random(),
       type: type,
       content: content,
+      date_key: selectedDateKey,
       x: 28 + ((items.length * 32) % 260),
       y: 28 + ((items.length * 26) % 200),
       rot: 0,
@@ -2316,12 +2439,17 @@
       return;
     }
     renderBoard();
+    renderAllCalendars();
   }
 
   document.getElementById("addNoteBtn").addEventListener("click", function () {
     const inp = document.getElementById("noteInput");
-    addItem("note", inp.value.trim());
+    const noteText = inp.value.trim();
+    if (!noteText) return;
+    addItem("note", noteText);
+    recordHappenedEvent(selectedDateKey, t("boardNoteEventPrefix") + "«" + noteText + "»", "board");
     inp.value = "";
+    renderAllCalendars();
   });
 
   const boardFileInput = document.getElementById("mediaFileInput");
@@ -2335,8 +2463,10 @@
     try {
       const media = await readGalleryMedia(file);
       addItem(media.type, media.content);
+      recordHappenedEvent(selectedDateKey, t("boardMediaEventPrefix") + file.name, "board");
       boardFileInput.value = "";
       boardFileName.textContent = t("pickMedia");
+      renderAllCalendars();
     } catch (err) {
       alert(err.message);
     }
@@ -2358,6 +2488,7 @@
 
   document.getElementById("sendToDiaryBtn").addEventListener("click", function () {
     stopSharedAudio();
+    syncSelectedDateToNow();
     const notes = items.filter(function (it) {
       return it.type === "note";
     }).map(function (it) {
@@ -2382,12 +2513,13 @@
     if (drawingSnapshot) parts.push(t("hasSketch"));
     if (!parts.length) parts.push(t("momentTitle"));
 
-    const now = new Date();
-    const formattedDate = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const formattedDate = formatNowDateTime();
+    const entryKey = selectedDateKey;
 
     const entries = loadEntries();
     entries.unshift({
       id: Date.now(),
+      date_key: entryKey,
       created_at: formattedDate,
       title: t("momentTitle"),
       content: parts.join("\n"),
@@ -2412,4 +2544,5 @@
   applyLanguage(currentLang);
   syncDrawCanvasSize();
   renderBoard();
+  renderAllCalendars();
 })();
