@@ -939,7 +939,9 @@
   const boardCalendarBox = document.getElementById("boardCalendarBox");
   if (toggleBoardCalendarBtn && boardCalendarBox) {
     toggleBoardCalendarBtn.addEventListener("click", function () {
-      boardCalendarBox.classList.toggle("open");
+      const isHidden = boardCalendarBox.classList.contains("hidden");
+      boardCalendarBox.classList.toggle("hidden", !isHidden);
+      if (isHidden) renderAllCalendars();
     });
   }
 
