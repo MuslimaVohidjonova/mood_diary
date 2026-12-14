@@ -87,10 +87,10 @@
           <button type="button" class="secondary-btn" id="clearBoardBtn" data-i18n="clearBoardBtn">Очистить холст</button>
         </div>
 
-        <!-- КАЛЕНДАРЬ С ЗАМЕТКАМИ НА ДОСКЕ НАСТРОЕНИЯ -->
+        <!-- КАЛЕНДАРЬ С ЗАМЕТКАМИ И СОБЫТИЯМИ НА ДОСКЕ НАСТРОЕНИЯ -->
         <div id="boardCalendarBox" class="calendar-box open">
           <div class="calendar-top">
-            <h3 data-i18n="calendarHeading">Календарь заметок</h3>
+            <h3 data-i18n="calendarHeading">Календарь заметок и событий</h3>
             <div class="calendar-nav">
               <button type="button" class="secondary-btn tool-btn" id="boardPrevMonthBtn" aria-label="Предыдущий месяц">‹</button>
               <span id="boardCalendarMonthLabel" class="calendar-month-label"></span>
@@ -107,12 +107,25 @@
               <strong id="boardSelectedDateLabel"></strong>
             </div>
 
-            <form id="boardCalendarNoteForm" class="controls-row">
-              <input type="text" id="boardCalendarNoteInput" placeholder="Заметка на этот день..." data-i18n-placeholder="calendarNotePlaceholder" required>
-              <button type="submit" data-i18n="addCalendarNoteBtn">+ Заметка</button>
-            </form>
+            <div class="calendar-day-columns">
+              <div class="calendar-subblock">
+                <h4 class="calendar-subhead" data-i18n="dayNotesHeading">✍️ Заметки на этот день</h4>
+                <form id="boardCalendarNoteForm" class="controls-row">
+                  <input type="text" id="boardCalendarNoteInput" placeholder="Заметка на этот день..." data-i18n-placeholder="calendarNotePlaceholder" required>
+                  <button type="submit" data-i18n="addCalendarNoteBtn">+ Заметка</button>
+                </form>
+                <ul id="boardCalendarNotesList" class="plan-list"></ul>
+              </div>
 
-            <ul id="boardCalendarNotesList" class="plan-list"></ul>
+              <div class="calendar-subblock">
+                <h4 class="calendar-subhead" data-i18n="happenedHeading">✨ Что произошло в этот день</h4>
+                <form id="boardHappenedForm" class="controls-row">
+                  <input type="text" id="boardHappenedInput" placeholder="Что случилось или запомнилось..." data-i18n-placeholder="happenedPlaceholder" required>
+                  <button type="submit" data-i18n="addHappenedBtn">+ Событие</button>
+                </form>
+                <ul id="boardHappenedList" class="plan-list"></ul>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -172,10 +185,10 @@
           </form>
         </div>
 
-        <!-- КАЛЕНДАРЬ С ЗАМЕТКАМИ В ДНЕВНИКЕ -->
+        <!-- КАЛЕНДАРЬ С ЗАМЕТКАМИ И СОБЫТИЯМИ В ДНЕВНИКЕ -->
         <div id="calendarBox" class="calendar-box">
           <div class="calendar-top">
-            <h3 data-i18n="calendarHeading">Календарь заметок</h3>
+            <h3 data-i18n="calendarHeading">Календарь заметок и событий</h3>
             <div class="calendar-nav">
               <button type="button" class="secondary-btn tool-btn" id="prevMonthBtn" aria-label="Предыдущий месяц">‹</button>
               <span id="calendarMonthLabel" class="calendar-month-label"></span>
@@ -192,12 +205,25 @@
               <strong id="selectedDateLabel"></strong>
             </div>
 
-            <form id="calendarNoteForm" class="controls-row">
-              <input type="text" id="calendarNoteInput" placeholder="Заметка на этот день..." data-i18n-placeholder="calendarNotePlaceholder" required>
-              <button type="submit" data-i18n="addCalendarNoteBtn">+ Заметка</button>
-            </form>
+            <div class="calendar-day-columns">
+              <div class="calendar-subblock">
+                <h4 class="calendar-subhead" data-i18n="dayNotesHeading">✍️ Заметки на этот день</h4>
+                <form id="calendarNoteForm" class="controls-row">
+                  <input type="text" id="calendarNoteInput" placeholder="Заметка на этот день..." data-i18n-placeholder="calendarNotePlaceholder" required>
+                  <button type="submit" data-i18n="addCalendarNoteBtn">+ Заметка</button>
+                </form>
+                <ul id="calendarNotesList" class="plan-list"></ul>
+              </div>
 
-            <ul id="calendarNotesList" class="plan-list"></ul>
+              <div class="calendar-subblock">
+                <h4 class="calendar-subhead" data-i18n="happenedHeading">✨ Что произошло в этот день</h4>
+                <form id="diaryHappenedForm" class="controls-row">
+                  <input type="text" id="diaryHappenedInput" placeholder="Что случилось или запомнилось..." data-i18n-placeholder="happenedPlaceholder" required>
+                  <button type="submit" data-i18n="addHappenedBtn">+ Событие</button>
+                </form>
+                <ul id="diaryHappenedList" class="plan-list"></ul>
+              </div>
+            </div>
           </div>
         </div>
 
