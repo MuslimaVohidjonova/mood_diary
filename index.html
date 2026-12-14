@@ -142,6 +142,34 @@
           </form>
         </div>
 
+        <div id="calendarBox" class="calendar-box">
+          <div class="calendar-top">
+            <h3 data-i18n="calendarHeading">Календарь заметок</h3>
+            <div class="calendar-nav">
+              <button type="button" class="secondary-btn tool-btn" id="prevMonthBtn" aria-label="Предыдущий месяц">‹</button>
+              <span id="calendarMonthLabel" class="calendar-month-label"></span>
+              <button type="button" class="secondary-btn tool-btn" id="nextMonthBtn" aria-label="Следующий месяц">›</button>
+            </div>
+          </div>
+
+          <div id="calendarWeekdays" class="calendar-weekdays"></div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+
+          <div class="calendar-day-panel">
+            <div class="calendar-selected-title">
+              <span data-i18n="selectedDayLabel">Выбранная дата:</span>
+              <strong id="selectedDateLabel"></strong>
+            </div>
+
+            <form id="calendarNoteForm" class="controls-row">
+              <input type="text" id="calendarNoteInput" placeholder="Заметка на этот день..." data-i18n-placeholder="calendarNotePlaceholder" required>
+              <button type="submit" data-i18n="addCalendarNoteBtn">+ Заметка</button>
+            </form>
+
+            <ul id="calendarNotesList" class="plan-list"></ul>
+          </div>
+        </div>
+
         <form id="newEntryForm" class="stack-form entry-form">
           <h3 data-i18n="newEntryHeading">Новая запись</h3>
           <input type="text" id="entryTitleInput" placeholder="Заголовок записи..." data-i18n-placeholder="entryTitlePlaceholder" required>
