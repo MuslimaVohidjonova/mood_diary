@@ -83,7 +83,37 @@
 
         <div class="controls-row">
           <button type="button" id="sendToDiaryBtn" data-i18n="sendToDiaryBtn">💌 Отправить в дневник</button>
+          <button type="button" class="secondary-btn" id="toggleBoardCalendarBtn" data-i18n="calendarBtn">📅 Календарь</button>
           <button type="button" class="secondary-btn" id="clearBoardBtn" data-i18n="clearBoardBtn">Очистить холст</button>
+        </div>
+
+        <!-- КАЛЕНДАРЬ С ЗАМЕТКАМИ НА ДОСКЕ НАСТРОЕНИЯ -->
+        <div id="boardCalendarBox" class="calendar-box collapsible-box open">
+          <div class="calendar-top">
+            <h3 data-i18n="calendarHeading">Календарь заметок</h3>
+            <div class="calendar-nav">
+              <button type="button" class="secondary-btn tool-btn" id="boardPrevMonthBtn" aria-label="Предыдущий месяц">‹</button>
+              <span id="boardCalendarMonthLabel" class="calendar-month-label"></span>
+              <button type="button" class="secondary-btn tool-btn" id="boardNextMonthBtn" aria-label="Следующий месяц">›</button>
+            </div>
+          </div>
+
+          <div id="boardCalendarWeekdays" class="calendar-weekdays"></div>
+          <div id="boardCalendarGrid" class="calendar-grid"></div>
+
+          <div class="calendar-day-panel">
+            <div class="calendar-selected-title">
+              <span data-i18n="selectedDayLabel">Выбранная дата:</span>
+              <strong id="boardSelectedDateLabel"></strong>
+            </div>
+
+            <form id="boardCalendarNoteForm" class="controls-row">
+              <input type="text" id="boardCalendarNoteInput" placeholder="Заметка на этот день..." data-i18n-placeholder="calendarNotePlaceholder" required>
+              <button type="submit" data-i18n="addCalendarNoteBtn">+ Заметка</button>
+            </form>
+
+            <ul id="boardCalendarNotesList" class="plan-list"></ul>
+          </div>
         </div>
 
         <div id="canvas" class="canvas">
@@ -142,6 +172,7 @@
           </form>
         </div>
 
+        <!-- КАЛЕНДАРЬ С ЗАМЕТКАМИ В ДНЕВНИКЕ -->
         <div id="calendarBox" class="calendar-box">
           <div class="calendar-top">
             <h3 data-i18n="calendarHeading">Календарь заметок</h3>
