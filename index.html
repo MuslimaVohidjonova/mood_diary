@@ -47,8 +47,13 @@
     <!-- РАЗДЕЛ 1: ДОСКА НАСТРОЕНИЯ -->
     <section id="boardView">
       <section class="card">
-        <h1 data-i18n="boardTitle">Доска настроения</h1>
-        <p class="subtitle" data-i18n="boardSubtitle">Добавляй заметки, фото, видео и музыку, рисуй на холсте и отправляй готовый момент в дневник.</p>
+        <div class="board-head-row">
+          <div>
+            <h1 data-i18n="boardTitle">Доска настроения</h1>
+            <p class="subtitle" data-i18n="boardSubtitle">Добавляй заметки, фото, видео и музыку, рисуй на холсте и отправляй готовый момент в дневник.</p>
+          </div>
+          <div class="auto-date-pill" id="boardAutoDateBadge"></div>
+        </div>
 
         <div class="controls-row">
           <input type="text" id="noteInput" placeholder="Напиши мысль или цитату..." data-i18n-placeholder="notePlaceholder">
@@ -160,6 +165,7 @@
             <p class="subtitle" data-i18n="diarySubtitle">Личные записи, моменты с доски и твои планы.</p>
           </div>
           <div class="header-actions">
+            <span class="auto-date-pill" id="diaryAutoDateBadge"></span>
             <button type="button" class="secondary-btn" id="togglePlanBtn" data-i18n="plansBtn">📝 Планы</button>
             <button type="button" class="secondary-btn" id="openChangePinBtn" data-i18n="changePinBtn">🔑 Сменить ПИН</button>
             <button type="button" class="secondary-btn" id="lockDiaryBtn" data-i18n="logoutBtn">🔒 Выйти</button>
@@ -186,7 +192,7 @@
         </div>
 
         <!-- КАЛЕНДАРЬ С ЗАМЕТКАМИ И СОБЫТИЯМИ В ДНЕВНИКЕ -->
-        <div id="calendarBox" class="calendar-box">
+        <div id="calendarBox" class="calendar-box open">
           <div class="calendar-top">
             <h3 data-i18n="calendarHeading">Календарь заметок и событий</h3>
             <div class="calendar-nav">
@@ -228,7 +234,10 @@
         </div>
 
         <form id="newEntryForm" class="stack-form entry-form">
-          <h3 data-i18n="newEntryHeading">Новая запись</h3>
+          <div class="entry-form-head">
+            <h3 data-i18n="newEntryHeading">Новая запись</h3>
+            <span class="auto-date-pill" id="newEntryAutoDate"></span>
+          </div>
           <input type="text" id="entryTitleInput" placeholder="Заголовок записи..." data-i18n-placeholder="entryTitlePlaceholder" required>
           <textarea id="entryContentInput" rows="4" placeholder="О чём ты думаешь сегодня?..." data-i18n-placeholder="entryBodyPlaceholder" required></textarea>
           <button type="submit" data-i18n="saveEntryBtn">Сохранить запись</button>
