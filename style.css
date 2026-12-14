@@ -119,6 +119,28 @@ body {
   align-items: center;
 }
 
+.board-head-row,
+.entry-form-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.auto-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--soft-pill);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .lang-btn {
   padding: 6px 10px;
   min-height: 34px;
@@ -406,6 +428,13 @@ button.secondary-btn.active-tool {
 
 .board-item.has-image {
   cursor: zoom-in;
+}
+
+.item-date-tag {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .audio-sticker-row {
