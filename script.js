@@ -42,6 +42,7 @@
       sizeLabel: "Толщина:",
       clearDrawingBtn: "🗑️ Стереть рисунок",
       sendToDiaryBtn: "💌 Отправить в дневник",
+      calendarBtn: "📅 Календарь",
       clearBoardBtn: "Очистить холст",
       pinLoginTitle: "Вход в личный дневник",
       pinLoginSubtitle: "Введи ПИН-код, чтобы открыть свои записи.",
@@ -132,6 +133,7 @@
       sizeLabel: "Size:",
       clearDrawingBtn: "🗑️ Clear drawing",
       sendToDiaryBtn: "💌 Send to diary",
+      calendarBtn: "📅 Calendar",
       clearBoardBtn: "Clear canvas",
       pinLoginTitle: "Diary Login",
       pinLoginSubtitle: "Enter your PIN to open your entries.",
@@ -222,6 +224,7 @@
       sizeLabel: "Qalinlik:",
       clearDrawingBtn: "🗑️ Chizmani o'chirish",
       sendToDiaryBtn: "💌 Kundalikka yuborish",
+      calendarBtn: "📅 Taqvim",
       clearBoardBtn: "Xolstni tozalash",
       pinLoginTitle: "Kundalikka kirish",
       pinLoginSubtitle: "Yozuvlarni ochish uchun PIN-kodni kiriting.",
@@ -312,6 +315,7 @@
       sizeLabel: "粗细：",
       clearDrawingBtn: "🗑️ 清除涂鸦",
       sendToDiaryBtn: "💌 发送到日记",
+      calendarBtn: "📅 日历",
       clearBoardBtn: "清空画布",
       pinLoginTitle: "登录个人日记",
       pinLoginSubtitle: "输入 PIN 码以打开你的日记。",
@@ -402,6 +406,7 @@
       sizeLabel: "크기:",
       clearDrawingBtn: "🗑️ 그림 지우기",
       sendToDiaryBtn: "💌 일기로 보내기",
+      calendarBtn: "📅 캘린더",
       clearBoardBtn: "캔버스 비우기",
       pinLoginTitle: "일기장 로그인",
       pinLoginSubtitle: "기록을 열려면 PIN 번호를 입력하세요.",
@@ -492,6 +497,7 @@
       sizeLabel: "Größe:",
       clearDrawingBtn: "🗑️ Zeichnung löschen",
       sendToDiaryBtn: "💌 Ans Tagebuch senden",
+      calendarBtn: "📅 Kalender",
       clearBoardBtn: "Leinwand leeren",
       pinLoginTitle: "Tagebuch-Login",
       pinLoginSubtitle: "Gib deinen PIN ein, um deine Einträge zu öffnen.",
@@ -582,6 +588,7 @@
       sizeLabel: "Tamaño:",
       clearDrawingBtn: "🗑️ Borrar dibujo",
       sendToDiaryBtn: "💌 Enviar al diario",
+      calendarBtn: "📅 Calendario",
       clearBoardBtn: "Limpiar lienzo",
       pinLoginTitle: "Acceso al diario",
       pinLoginSubtitle: "Introduce tu PIN para abrir tus entradas.",
@@ -695,12 +702,12 @@
     };
   }
 
-  function renderCalendar() {
-    const monthLabelEl = document.getElementById("calendarMonthLabel");
-    const weekdaysEl = document.getElementById("calendarWeekdays");
-    const gridEl = document.getElementById("calendarGrid");
-    const selectedDateEl = document.getElementById("selectedDateLabel");
-    const notesListEl = document.getElementById("calendarNotesList");
+  function renderCalendarInstance(ids) {
+    const monthLabelEl = document.getElementById(ids.monthLabel);
+    const weekdaysEl = document.getElementById(ids.weekdays);
+    const gridEl = document.getElementById(ids.grid);
+    const selectedDateEl = document.getElementById(ids.selectedDate);
+    const notesListEl = document.getElementById(ids.notesList);
 
     if (!monthLabelEl || !weekdaysEl || !gridEl || !selectedDateEl || !notesListEl) return;
 
@@ -760,7 +767,7 @@
         viewYear = prevDate.getFullYear();
         viewMonth = prevDate.getMonth();
         selectedDateKey = key;
-        renderCalendar();
+        renderAllCalendars();
       });
       gridEl.appendChild(btn);
     }
@@ -787,7 +794,7 @@
 
       btn.addEventListener("click", function () {
         selectedDateKey = key;
-        renderCalendar();
+        renderAllCalendars();
       });
       gridEl.appendChild(btn);
     }
@@ -805,7 +812,7 @@
         viewYear = nextDate.getFullYear();
         viewMonth = nextDate.getMonth();
         selectedDateKey = key;
-        renderCalendar();
+        renderAllCalendars();
       });
       gridEl.appendChild(btn);
     }
@@ -835,7 +842,7 @@
           item.done = !item.done;
           updatedMap[selectedDateKey][idx] = item;
           saveCalendarNotes(updatedMap);
-          renderCalendar();
+          renderAllCalendars();
         }
       });
 
@@ -851,7 +858,7 @@
             delete updatedMap[selectedDateKey];
           }
           saveCalendarNotes(updatedMap);
-          renderCalendar();
+          renderAllCalendars();
         }
       });
 
@@ -860,47 +867,79 @@
     });
   }
 
-  const prevMonthBtn = document.getElementById("prevMonthBtn");
-  const nextMonthBtn = document.getElementById("nextMonthBtn");
-  if (prevMonthBtn) {
-    prevMonthBtn.addEventListener("click", function () {
-      viewMonth -= 1;
-      if (viewMonth < 0) {
-        viewMonth = 11;
-        viewYear -= 1;
-      }
-      renderCalendar();
+  function renderAllCalendars() {
+    renderCalendarInstance({
+      monthLabel: "boardCalendarMonthLabel",
+      weekdays: "boardCalendarWeekdays",
+      grid: "boardCalendarGrid",
+      selectedDate: "boardSelectedDateLabel",
+      notesList: "boardCalendarNotesList"
     });
-  }
-  if (nextMonthBtn) {
-    nextMonthBtn.addEventListener("click", function () {
-      viewMonth += 1;
-      if (viewMonth > 11) {
-        viewMonth = 0;
-        viewYear += 1;
-      }
-      renderCalendar();
+    renderCalendarInstance({
+      monthLabel: "calendarMonthLabel",
+      weekdays: "calendarWeekdays",
+      grid: "calendarGrid",
+      selectedDate: "selectedDateLabel",
+      notesList: "calendarNotesList"
     });
   }
 
-  const calendarNoteForm = document.getElementById("calendarNoteForm");
-  if (calendarNoteForm) {
-    calendarNoteForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      const inp = document.getElementById("calendarNoteInput");
-      if (!inp) return;
-      const text = inp.value.trim();
-      if (!text) return;
+  function bindCalendarControls(prevId, nextId, formId, inputId) {
+    const prevBtn = document.getElementById(prevId);
+    const nextBtn = document.getElementById(nextId);
+    const formEl = document.getElementById(formId);
 
-      const map = loadCalendarNotes();
-      if (!Array.isArray(map[selectedDateKey])) {
-        map[selectedDateKey] = [];
-      }
-      map[selectedDateKey].unshift({ text: text, done: false });
-      if (saveCalendarNotes(map)) {
-        inp.value = "";
-        renderCalendar();
-      }
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        viewMonth -= 1;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear -= 1;
+        }
+        renderAllCalendars();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        viewMonth += 1;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear += 1;
+        }
+        renderAllCalendars();
+      });
+    }
+
+    if (formEl) {
+      formEl.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const inp = document.getElementById(inputId);
+        if (!inp) return;
+        const text = inp.value.trim();
+        if (!text) return;
+
+        const map = loadCalendarNotes();
+        if (!Array.isArray(map[selectedDateKey])) {
+          map[selectedDateKey] = [];
+        }
+        map[selectedDateKey].unshift({ text: text, done: false });
+        if (saveCalendarNotes(map)) {
+          inp.value = "";
+          renderAllCalendars();
+        }
+      });
+    }
+  }
+
+  bindCalendarControls("boardPrevMonthBtn", "boardNextMonthBtn", "boardCalendarNoteForm", "boardCalendarNoteInput");
+  bindCalendarControls("prevMonthBtn", "nextMonthBtn", "calendarNoteForm", "calendarNoteInput");
+
+  const toggleBoardCalendarBtn = document.getElementById("toggleBoardCalendarBtn");
+  const boardCalendarBox = document.getElementById("boardCalendarBox");
+  if (toggleBoardCalendarBtn && boardCalendarBox) {
+    toggleBoardCalendarBtn.addEventListener("click", function () {
+      boardCalendarBox.classList.toggle("open");
     });
   }
 
@@ -1060,7 +1099,7 @@
     }
 
     renderPlans();
-    renderCalendar();
+    renderAllCalendars();
     renderEntries();
   }
 
@@ -1231,6 +1270,7 @@
     diaryView.classList.add("hidden");
     navBoardBtn.classList.add("active");
     navDiaryBtn.classList.remove("active");
+    renderAllCalendars();
     syncDrawCanvasSize();
   }
 
@@ -1273,7 +1313,7 @@
     navBoardBtn.classList.remove("active");
     navDiaryBtn.classList.add("active");
     renderPlans();
-    renderCalendar();
+    renderAllCalendars();
     renderEntries();
   }
 
