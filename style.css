@@ -520,12 +520,18 @@ button.secondary-btn.active-tool {
 }
 
 .calendar-box {
+  display: none;
   padding: 14px;
   margin-top: 8px;
   margin-bottom: 16px;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--canvas-bg);
+}
+
+#calendarBox.calendar-box,
+.calendar-box.open {
+  display: block;
 }
 
 .calendar-top {
