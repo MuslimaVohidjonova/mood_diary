@@ -150,7 +150,7 @@ body {
   margin-bottom: 18px;
 }
 
-h1, h2, h3 {
+h1, h2, h3, h4 {
   margin: 0 0 8px;
 }
 
@@ -628,8 +628,41 @@ button.secondary-btn.active-tool {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.calendar-day-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.calendar-subblock {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.calendar-subhead {
+  font-size: 0.95rem;
   margin-bottom: 10px;
-  font-size: 0.92rem;
+}
+
+.happened-auto-item {
+  background: var(--soft-pill);
+  border-style: dashed;
+}
+
+.happened-badge {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  flex-shrink: 0;
 }
 
 .plan-list {
@@ -647,7 +680,7 @@ button.secondary-btn.active-tool {
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  background: var(--card);
+  background: var(--canvas-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
@@ -655,6 +688,7 @@ button.secondary-btn.active-tool {
 .plan-text {
   cursor: pointer;
   flex: 1;
+  word-break: break-word;
 }
 
 .plan-text.crossed {
@@ -765,6 +799,12 @@ button.secondary-btn.active-tool {
   white-space: pre-wrap;
   margin-top: 12px;
   line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .calendar-day-columns {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
