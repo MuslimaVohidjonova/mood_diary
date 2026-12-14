@@ -521,6 +521,7 @@ button.secondary-btn.active-tool {
 
 .calendar-box {
   padding: 14px;
+  margin-top: 8px;
   margin-bottom: 16px;
   border: 1px solid var(--border);
   border-radius: 16px;
